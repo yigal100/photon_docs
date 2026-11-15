@@ -1,0 +1,45 @@
+#!/usr/bin/env bash
+#MISE description="Build the Quartz documentation site into .quartz/public"
+set -euo pipefail
+
+ROOT_DIR="${MISE_PROJECT_ROOT:-$(git rev-parse --show-toplevel)}"
+QUARTZ_DIR="${QUARTZ_DIR:-${ROOT_DIR}/.quartz}"
+QUARTZ_REPO="${QUARTZ_REPO:-https://github.com/yigal100/quartz.git}"
+QUARTZ_REF="${QUARTZ_REF:-v5}"
+THEME_NAME="${THEME_NAME:-cyber-glow}"
+
+if [ ! -d "${QUARTZ_DIR}/.git" ]; then
+  echo "==> Cloning Quartz (${QUARTZ_REF}) into ${QUARTZ_DIR}"
+  git clone --branch "${QUARTZ_REF}" --depth 1 "${QUARTZ_REPO}" "${QUARTZ_DIR}"
+else
+  echo "==> Updating Quartz (${QUARTZ_REF}) in ${QUARTZ_DIR}"
+  if git -C "${QUARTZ_DIR}" fetch --depth 1 origin "${QUARTZ_REF}"; then
+    git -C "${QUARTZ_DIR}" checkout -q FETCH_HEAD
+  else
+    echo "Warning: could not fetch ${QUARTZ_REF}; using existing local checkout." >&2
+  fi
+fi
+
+echo "==> Staging docs/ and quartz.config.yaml"
+rm -rf "${QUARTZ_DIR}/content"
+cp -R "${ROOT_DIR}/docs" "${QUARTZ_DIR}/content"
+cp "${ROOT_DIR}/quartz.config.yaml" "${QUARTZ_DIR}/quartz.config.yaml"
+
+cd "${QUARTZ_DIR}"
+
+echo "==> Installing Quartz dependencies"
+npm ci
+
+echo "==> Installing Quartz plugins"
+if [ "${QUARTZ_CLEAN_PLUGINS:-0}" = "1" ] || [ ! -f "${QUARTZ_DIR}/.quartz/plugins/index.ts" ]; then
+  rm -rf "${QUARTZ_DIR}/.quartz/plugins"
+  npx quartz plugin install --from-config --latest
+else
+  echo "    Plugins already installed (set QUARTZ_CLEAN_PLUGINS=1 to reinstall)"
+fi
+
+echo "==> Fetching Quartz theme: ${THEME_NAME}"
+curl -fsSL https://raw.githubusercontent.com/saberzero1/quartz-themes/master/action.sh | bash -s -- "${THEME_NAME}"
+
+echo "==> Building Quartz site"
+npx quartz build "$@"

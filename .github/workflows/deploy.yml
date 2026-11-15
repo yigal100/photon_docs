@@ -6,7 +6,7 @@ on:
       - master
 
 env:
-  THEME_NAME: cyber-glow 
+  THEME_NAME: cyber-glow
 
 permissions:
   contents: read
@@ -19,55 +19,28 @@ concurrency:
 
 jobs:
   build:
-    runs-on: ubuntu-22.04
+    runs-on: ubuntu-latest
     steps:
-      # 1. Checkout your custom Quartz fork (v5 branch) into the current directory
-      - name: Checkout Quartz Tooling
+      - name: Checkout repository
         uses: actions/checkout@v4
+
+      - name: Setup mise and Node
+        uses: jdx/mise-action@v2
         with:
-          repository: yigal100/quartz
-          ref: v5
-          fetch-depth: 0
+          install_args: node
 
-      # 2. Checkout your actual vault/content into a temporary folder
-      - name: Checkout Content Source
-        uses: actions/checkout@v4
-        with:
-          path: source-temp
-
-      # 3. Move your markdown files from docs/ to Quartz's expected content/ folder
-      # We remove the default empty content folder from Quartz first if it exists
-      - name: Prepare Content
-        run: |
-          rm -rf content
-          mv source-temp/docs content
-          mv source-temp/quartz.config.yaml quartz.config.yaml
-          rm -rf source-temp
-
-      - name: Setup Node
-        uses: actions/setup-node@v4
-        with:
-          node-version: 22
-
-      - name: Install Dependencies
-        run: npm ci
-
-      - name: Restore Quartz plugins
-        run: npx quartz plugin restore
-
-      - name: Fetch Quartz Theme
-        run: curl -s -S https://raw.githubusercontent.com/saberzero1/quartz-themes/master/action.sh | bash -s -- $THEME_NAME
-
-      - name: Build Quartz
-        run: npx quartz build
+      - name: Build Quartz site
+        run: mise run docs:build
 
       - name: Upload artifact
+        if: ${{ !env.ACT }}
         uses: actions/upload-pages-artifact@v3
         with:
-          path: public
+          path: .quartz/public
 
   deploy:
     needs: build
+    if: ${{ github.actor != 'nektos/act' }}
     environment:
       name: github-pages
       url: ${{ steps.deployment.outputs.page_url }}

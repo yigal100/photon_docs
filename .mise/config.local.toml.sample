@@ -21,6 +21,8 @@
 # Define local environment variables:
 # LOG_LEVEL = "debug"
 # MISE_VERBOSE = "1"
+# Point `act` to Homebrew's socktainer (Apple Container Docker-compatible socket):
+# DOCKER_HOST = "unix:///opt/homebrew/var/run/socktainer/.socktainer/container.sock"
 
 [settings]
 # Temporarily relax lockfile enforcement when testing new tool versions:

@@ -49,6 +49,7 @@ bin/
 
 # Agent & Tooling Artifacts
 .gemini/
+.quartz/
 gha-creds-*.json
 .github/workflows/gemini-*.yml
 .github/commands/gemini-*.toml
