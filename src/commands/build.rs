@@ -1,5 +1,5 @@
-use clap::Args;
 use crate::CompileCommand;
+use clap::Args;
 
 const ABOUT: &str = "compile packages and dependencies";
 
@@ -34,6 +34,6 @@ pub(crate) struct BuildCommand {
 
 impl BuildCommand {
     pub(crate) fn build(&self) {
-        let _ = CompileCommand::new(&self.name).compile();
+        CompileCommand::new(&self.name).compile();
     }
 }

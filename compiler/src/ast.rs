@@ -10,7 +10,13 @@ impl Ast {
     }
 }
 
-enum Expr {
+impl Default for Ast {
+    fn default() -> Self {
+        Self::new()
+    }
+}
+
+pub enum Expr {
     Int(i32),
     Bool(bool),
 

@@ -1,6 +1,6 @@
 use clap::Args;
-use compiler::semantic::{Language, StructLayout, WasmType, Field};
 use compiler::backend::eval::Eval;
+use compiler::semantic::{Field, Language, StructLayout, WasmType};
 
 const ABOUT: &str = "run units and packages";
 
@@ -38,31 +38,45 @@ fn entry() {
         name: "Point".to_string(),
         size: 8,
         fields: vec![
-            Field { name: "x".to_string(), offset: 0, ty: WasmType::I32 },
-            Field { name: "y".to_string(), offset: 4, ty: WasmType::I32 },
+            Field {
+                name: "x".to_string(),
+                offset: 0,
+                ty: WasmType::I32,
+            },
+            Field {
+                name: "y".to_string(),
+                offset: 4,
+                ty: WasmType::I32,
+            },
         ],
     });
 
     // 2. Use MOP to generate a specialized "Serializer" in WASM (Stage 1)
     println!("Generating specialized serializer for 'Point'...");
-    
+
     let struct_name = "Point";
 
     let code = l.quote(|l0| {
         // This block runs at Stage 0 (comptime) but generates Stage 1 code (runtime)
         let layout = l0.reflect_struct(struct_name).expect("Struct not found");
-        
-        println!("  [MOP] Reflecting on '{}' (size: {} bytes)", layout.name, layout.size);
-        
+
+        println!(
+            "  [MOP] Reflecting on '{}' (size: {} bytes)",
+            layout.name, layout.size
+        );
+
         let mut final_code = l0.int(0); // Dummy start
 
         for field in &layout.fields {
-            println!("  [MOP] Generating load for field '{}' at offset {}", field.name, field.offset);
+            println!(
+                "  [MOP] Generating load for field '{}' at offset {}",
+                field.name, field.offset
+            );
             let ptr = l0.int(0); // Base pointer for each load
             let val = l0.load_i32(ptr, field.offset);
             final_code = l0.add(final_code, val); // Just a dummy "collection" of values
         }
-        
+
         final_code
     });
 
@@ -86,7 +100,7 @@ fn entry() {
         let mut sum = l0.int(0);
         for i in 1..=3 {
             println!("  [Stage 0] Unrolling iteration {}", i);
-            let val = l0.int(i as i32);
+            let val = l0.int(i);
             sum = l0.add(sum, val);
         }
         sum
@@ -107,7 +121,7 @@ fn entry() {
     }
     println!("    return");
     println!("  )");
-    println!("");
+    println!();
     println!("  (func $unrolled_sum (result i32)");
     for instr in &unrolled.instrs {
         println!("    {}", instr.to_wat());

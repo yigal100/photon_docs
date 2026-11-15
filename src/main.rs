@@ -33,7 +33,6 @@ const FE_STYLE: clap::builder::styling::Styles = Styles::styled()
 #[command(styles = FE_STYLE)]
 #[command(allow_external_subcommands = true)]
 // #[command(next_help_heading = "EXAMPLES")]
-
 // #[command(flatten_help = true)]
 //#[command(infer_subcommands = true)]
 // #[command(propagate_version = true)]
@@ -44,19 +43,17 @@ struct Cli {
     color: colorchoice_clap::Color,
 }
 
-
 #[derive(Subcommand)]
 enum Commands {
     Run(RunCommand),
     // Test(TestCommand),
-
     Build(BuildCommand),
     Manifesto(ManifestoCommand),
 
     Compile(CompileCommand),
 
     Completion(CompletionCommand),
-    
+
     #[command(external_subcommand)]
     External(Vec<OsString>),
 }
@@ -83,7 +80,7 @@ fn main() {
             cmd.build();
         }
         Commands::External(args) => {
-            println!("Calling out to {:?} with {:?}", &args[0], &args[1..]);
+            println!("Calling out to {:?} with {:?}", args[0], &args[1..]);
         }
     }
 }

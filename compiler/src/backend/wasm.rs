@@ -1,4 +1,4 @@
-use crate::semantic::{Language, StructLayout, Liftable, WasmCode, Instr};
+use crate::semantic::{Instr, Language, Liftable, StructLayout, WasmCode};
 use std::collections::HashMap;
 
 pub struct Wasm {
@@ -13,6 +13,12 @@ impl Wasm {
     }
 }
 
+impl Default for Wasm {
+    fn default() -> Self {
+        Self::new()
+    }
+}
+
 impl Language for Wasm {
     type Int = WasmCode;
     type Bool = WasmCode;
@@ -22,11 +28,15 @@ impl Language for Wasm {
     type Cap = ();
 
     fn int(&mut self, v: i32) -> WasmCode {
-        WasmCode { instrs: vec![Instr::I32Const(v)] }
+        WasmCode {
+            instrs: vec![Instr::I32Const(v)],
+        }
     }
 
     fn bool(&mut self, v: bool) -> WasmCode {
-        WasmCode { instrs: vec![Instr::I32Const(if v { 1 } else { 0 })] }
+        WasmCode {
+            instrs: vec![Instr::I32Const(if v { 1 } else { 0 })],
+        }
     }
 
     fn add(&mut self, mut a: WasmCode, b: WasmCode) -> WasmCode {
@@ -57,7 +67,7 @@ impl Language for Wasm {
             instrs: vec![
                 Instr::I32Const(layout.size as i32),
                 Instr::Call("malloc".to_string()),
-            ]
+            ],
         }
     }
 
@@ -91,7 +101,5 @@ impl Language for Wasm {
         self.structs.insert(layout.name.clone(), layout);
     }
 
-    fn use_cap(&mut self, _name: &str) -> Self::Cap {
-        ()
-    }
+    fn use_cap(&mut self, _name: &str) -> Self::Cap {}
 }

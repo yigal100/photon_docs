@@ -1,6 +1,6 @@
 use std::io;
 
-use clap::{value_parser, Args, Command};
+use clap::{Args, Command, value_parser};
 use clap_complete::{Generator, Shell};
 
 #[derive(Args)]
@@ -16,9 +16,7 @@ impl CompletionCommand {
     pub(crate) fn complete(&self, root_command: &mut Command) {
         eprintln!("Generating completion file for {}...", self.shell);
         {
-            self.shell.generate(&root_command, &mut io::stdout());
+            self.shell.generate(root_command, &mut io::stdout());
         };
     }
 }
-
-

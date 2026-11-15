@@ -1,9 +1,9 @@
-use crate::semantic::{Language, StructLayout, Liftable, WasmCode, Instr};
+use crate::semantic::{Instr, Language, Liftable, StructLayout, WasmCode};
 use std::collections::HashMap;
 
 #[derive(Debug, Clone)]
 pub enum EvalVal {
-    Value(i32),      // Simplified: all values as i32 for now
+    Value(i32), // Simplified: all values as i32 for now
     Code(WasmCode),
 }
 
@@ -15,10 +15,12 @@ impl EvalVal {
         }
     }
 
-    fn as_code(self) -> WasmCode {
+    fn into_code(self) -> WasmCode {
         match self {
             EvalVal::Code(c) => c,
-            EvalVal::Value(v) => WasmCode { instrs: vec![Instr::I32Const(v)] },
+            EvalVal::Value(v) => WasmCode {
+                instrs: vec![Instr::I32Const(v)],
+            },
         }
     }
 }
@@ -39,6 +41,12 @@ impl Eval {
     }
 }
 
+impl Default for Eval {
+    fn default() -> Self {
+        Self::new()
+    }
+}
+
 impl Language for Eval {
     type Int = EvalVal;
     type Bool = EvalVal;
@@ -51,7 +59,9 @@ impl Language for Eval {
         if self.stage == 0 {
             EvalVal::Value(v)
         } else {
-            EvalVal::Code(WasmCode { instrs: vec![Instr::I32Const(v)] })
+            EvalVal::Code(WasmCode {
+                instrs: vec![Instr::I32Const(v)],
+            })
         }
     }
 
@@ -59,7 +69,9 @@ impl Language for Eval {
         if self.stage == 0 {
             EvalVal::Value(if v { 1 } else { 0 })
         } else {
-            EvalVal::Code(WasmCode { instrs: vec![Instr::I32Const(if v { 1 } else { 0 })] })
+            EvalVal::Code(WasmCode {
+                instrs: vec![Instr::I32Const(if v { 1 } else { 0 })],
+            })
         }
     }
 
@@ -67,8 +79,8 @@ impl Language for Eval {
         if self.stage == 0 {
             EvalVal::Value(a.as_int() + b.as_int())
         } else {
-            let mut c1 = a.as_code();
-            let c2 = b.as_code();
+            let mut c1 = a.into_code();
+            let c2 = b.into_code();
             c1.instrs.extend(c2.instrs);
             c1.instrs.push(Instr::I32Add);
             EvalVal::Code(c1)
@@ -82,7 +94,11 @@ impl Language for Eval {
         else_: impl FnOnce(&mut Self) -> T,
     ) -> T {
         if self.stage == 0 {
-            if cond.as_int() != 0 { then_(self) } else { else_(self) }
+            if cond.as_int() != 0 {
+                then_(self)
+            } else {
+                else_(self)
+            }
         } else {
             // This would require generating WASM 'if' instructions
             unimplemented!("Staged if-generation")
@@ -105,7 +121,7 @@ impl Language for Eval {
                 instrs: vec![
                     Instr::I32Const(layout.size as i32),
                     Instr::Call("malloc".to_string()),
-                ]
+                ],
             })
         }
     }
@@ -114,7 +130,7 @@ impl Language for Eval {
         if self.stage == 0 {
             EvalVal::Value(0)
         } else {
-            let mut c = p.as_code();
+            let mut c = p.into_code();
             c.instrs.push(Instr::I32Load { offset });
             EvalVal::Code(c)
         }
@@ -122,8 +138,8 @@ impl Language for Eval {
 
     fn store_i32(&mut self, p: EvalVal, offset: u32, v: EvalVal) {
         if self.stage != 0 {
-            let mut c = p.as_code();
-            c.instrs.extend(v.as_code().instrs);
+            let mut c = p.into_code();
+            c.instrs.extend(v.into_code().instrs);
             c.instrs.push(Instr::I32Store { offset });
             // In this prototype, we don't have a way to emit effects easily
             // unless we return the code.
@@ -141,7 +157,7 @@ impl Language for Eval {
         unsafe {
             let ev: EvalVal = std::mem::transmute_copy(&val);
             std::mem::forget(val);
-            ev.as_code()
+            ev.into_code()
         }
     }
 

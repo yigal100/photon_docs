@@ -20,7 +20,6 @@ dependencies.
 "#;
 
 #[derive(Args)]
-
 #[command(visible_alias = "c")]
 #[command(about = ABOUT, long_about = LONG_ABOUT)]
 #[command(after_help = NOTE, after_long_help = LONG_NOTE)]

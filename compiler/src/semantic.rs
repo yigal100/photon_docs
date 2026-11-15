@@ -95,13 +95,17 @@ pub trait Liftable: Sized {
 
 impl Liftable for i32 {
     fn lift_to_wasm(&self) -> WasmCode {
-        WasmCode { instrs: vec![Instr::I32Const(*self)] }
+        WasmCode {
+            instrs: vec![Instr::I32Const(*self)],
+        }
     }
 }
 
 impl Liftable for bool {
     fn lift_to_wasm(&self) -> WasmCode {
-        WasmCode { instrs: vec![Instr::I32Const(if *self { 1 } else { 0 })] }
+        WasmCode {
+            instrs: vec![Instr::I32Const(if *self { 1 } else { 0 })],
+        }
     }
 }
 

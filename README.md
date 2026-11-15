@@ -8,8 +8,8 @@
 
 Please visit the [Documentation Home](./docs/index.md) for:
 
-*   **[Language Documentation](./docs/language/index.md)**: For users and learners. Principles, syntax, and examples.
-*   **[Contributing Guide](./docs/contributing/index.md)**: For compiler developers. Architecture, workflows, and testing.
+* **[Language Documentation](./docs/language/index.md)**: For users and learners. Principles, syntax, and examples.
+* **[Contributing Guide](./docs/contributing/index.md)**: For compiler developers. Architecture, workflows, and testing.
 
 ## 🏗️ Project Status
 
