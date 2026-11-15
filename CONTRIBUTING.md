@@ -9,8 +9,9 @@ Thank you for your interest in contributing to **Photon**.
 When contributing to this repository, keep the following core principles in mind:
 
 - **High Technical Rigor**: Prioritize reproducible, well-tested, and transparent designs.
-- **Vendor-Neutral & Open Standards**: We use open formats across all tools and agent interfaces. Keep agent instructions in `AGENTS.md`, reusable agent skills in `.agents/skills/`, and documentation in `docs/`.
+- **Vendor-Neutral & Open Standards**: We use open formats across all tools and agent interfaces. Keep agent instructions in `AGENTS.md`, reusable agent skills in `.agents/skills/`, and documentation in `docs/` (using Obsidian-flavored Markdown for Quartz publishing).
 - **Phased Development**: Follow disciplined progression from design and specification to prototype and implementation.
+- **The Prime Directive**: See [`docs/contributing/prime-directive.md`](docs/contributing/prime-directive.md) for the project's charter, open discourse principles, and technical collaboration standards.
 
 ---
 
@@ -80,4 +81,5 @@ mise run release           # Cut a new release commit and git tag
 ## Quality and Standards
 
 - **Conventional Commits**: Format all commit messages strictly according to the [Conventional Commits](https://www.conventionalcommits.org/) specification (`<type>[optional scope]: <description>`).
-- **Markdown Standards**: Adhere to clean markdownlint standards across all documents and notes.
+- **Markdown Standards**: Adhere to clean markdownlint standards (`.markdownlint-cli2.yaml`) across all documents and notes, and use Obsidian `[[WikiLinks]]` inside `docs/`.
+- **Engineering Docs**: See [`docs/contributing/index.md`](docs/contributing/index.md) for compiler internals, code organization, and testing strategy.

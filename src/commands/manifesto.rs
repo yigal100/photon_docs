@@ -18,9 +18,6 @@ pub(crate) struct ManifestoCommand {
 
 impl ManifestoCommand {
     pub(crate) fn preach(&self) {
-        // for _ in 0..self.count {
-        const VAGINA: &str = include_str!("../../VAGINA.md");
-        anstream::println!("{}", VAGINA.red());
-        // }
+        anstream::println!("{}", "Manifesto goes here".red());
     }
 }
