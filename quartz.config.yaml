@@ -42,6 +42,14 @@ configuration:
         highlight: rgba(143, 159, 169, 0.15)
         textHighlight: "#b3aa0288"
 plugins:
+  - source:
+      name: quartz-themes
+      repo: github:saberzero1/quartz-themes
+      subdir: plugin
+    enabled: true
+    options:
+      theme: cyber-glow
+      mode: both
   - source: github:quartz-community/note-properties
     enabled: true
     options:
