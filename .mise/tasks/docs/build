@@ -13,7 +13,7 @@ if [ ! -d "${QUARTZ_DIR}/.git" ]; then
 else
   echo "==> Updating Quartz (${QUARTZ_REF}) in ${QUARTZ_DIR}"
   if git -C "${QUARTZ_DIR}" fetch --depth 1 origin "${QUARTZ_REF}"; then
-    git -C "${QUARTZ_DIR}" checkout -q FETCH_HEAD
+    git -C "${QUARTZ_DIR}" checkout -f -q FETCH_HEAD
   else
     echo "Warning: could not fetch ${QUARTZ_REF}; using existing local checkout." >&2
   fi
@@ -28,6 +28,7 @@ cd "${QUARTZ_DIR}"
 
 echo "==> Installing Quartz dependencies"
 npm ci
+npm install --no-save @quartz-themes/core @quartz-themes/cyber-glow
 
 echo "==> Installing Quartz plugins"
 if [ "${QUARTZ_CLEAN_PLUGINS:-0}" = "1" ] || [ ! -f "${QUARTZ_DIR}/.quartz/plugins/index.ts" ]; then
